@@ -147,6 +147,15 @@ factors (`GpuLodfCalculator`).
   numbers on this base (`docs/numbers.md` DC rows are from September); (3) fold the DC dependency into
   `olf-local-patches` (one OLF version again) once the seams settle.
 
+### #98 — IDEA: batched LU with free row pivoting on the pattern of AᵀA (2026-11-29)
+
+The device needs placement moves the CPU does not because its batched factorizations pivot only inside a supernode's
+diagonal block (one pattern for every lane), where KLU pivots across the whole column. Planning our batched LU once on
+the Cholesky pattern of AᵀA (George-Ng: it holds L and U for any row pivoting) would let each lane pivot freely on a
+common layout, and could retire the zero-diagonal repair, the pivot delays and the diagonal-driven relocations. The
+cost is fill and levels on every lane. Write-up and the host measurement to run first:
+`docs/batched-lu-row-pivoting.md`.
+
 ### #97 — every outer loop's rules generated from OLF's Java (2026-11-28)
 
 The rule family of #96 extended to the decisions OLF now holds as functions of numbers for every outer loop (OLF #242

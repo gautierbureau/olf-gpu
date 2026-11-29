@@ -11,7 +11,9 @@ complete. Keep the numbering: it is cited in commit messages.
 
 ## Open
 
-### #95 — OPEN: the slack bus a topology study selects (MOST_MESHED counts the retained switches) (2026-11-14)
+### #95 — OPEN (B only): the slack bus a topology study selects (MOST_MESHED counts the retained switches) (2026-11-14)
+
+> **Audit 2026-11-29.** A is DONE: fast DC relocates a stranded slack (OLF fork 51d8bbd2, on the dependency; here f1c20d6d passes `true` at both GPU call sites). B is still open: `MostMeshedSlackBusSelector` does not exclude switches. The LIYX figures below (15 buses kept, 12.1 s) predate A: re-measure. `docs/fast-dc-slack-component.md` is still a draft, no upstream PR.
 
 On network.xiidm with a topology study (`TopologyStudy`, actions on breakers and disconnectors), OLF's default
 `MostMeshedSlackBusSelector` picks `AAHR_0`: one bus bar of AAHR whose 40 "branches" are nearly all switches the study
@@ -31,7 +33,9 @@ Upstream draft: `docs/fast-dc-slack-component.md` (A: fast DC does not relocate 
 cluster; or fast DC relocating the slack as the AC analysis does); meanwhile a topology study should set its slack
 (`LARGEST_GENERATOR`, or `NAME` with `slackBusesIds`).
 
-### #94 — OPEN: the DC port, back onto main (2026-11-13)
+### #94 — DONE: the DC port, back onto main (2026-11-13; on main 2026-11-25)
+
+> **Audit 2026-11-29.** The port is on main (cc74c9f0, 2f0ad0be, 2026-11-25), and the dependency is now 2.5.0-SNAPSHOT-gpu from `gb/main-gpu-integration-arrays`, which holds main-gpu-integration-dc, so "Later (3)" is done too; the `olf-local-patches-dc-port` / 2.4.0-SNAPSHOT-gpu-dc wording below is historical. Still open: LODF onto OLF's engine (no `GpuLodfCalculator`), re-measuring the DC rows of `docs/numbers.md` (September) on this base, the "Next for speed" list. The number #94 is also used by the sensitivity provider entry below (both are cited by commits).
 
 Branch `dc-port` (from `main`) carries the `dc` branch's DC work: the Woodbury DC security analysis on the device
 (every contingency class, operator strategies), the full DC load flow assembled, distributed and solved on the device
@@ -217,6 +221,8 @@ not on the dependency (gb/all-fixes predates the loop).
 
 ### #96 — reactive limits decisions generated from OLF's Java: pilot stage 2 (2026-11-10)
 
+> **Audit 2026-11-29.** "(#94, pull request 50)" below means the array-form proposal of olf-gpu pull request 50, not either #94 entry of this file.
+
 The array-form proposal (#94, pull request 50), stage 2. OLF's fork branch `claude/hopeful-edison-8lqr3p` (two commits
 over `olf-local-patches`) holds `ReactiveLimitsDecisions` — the rules of ReactiveLimitsOuterLoop as functions of
 numbers — and reference vectors of them (2,644 calls with the Java's result). Here, a new java2cuda shape, the RULE
@@ -232,6 +238,8 @@ bit for bit. No GPU involved; four mutations of the header are caught.
   needs the device (GPU suite, decision records identical on rte6515 and network.xiidm) — not attempted here.
 
 ### #93 — DONE: the tests' tolerance switches are gone (2026-11-10)
+
+> **Audit 2026-11-29.** The last bullet is stale: `OLF_GPU_CENSUS_NO_ACTIVE_LIMITS` is no longer read; it was removed with the other census switches on 2026-11-17 (`docs/env-vars.md`).
 
 `AbstractGpuSaTest`'s two comparison helpers read `olf.gpu.test.convEps` / `olf.gpu.test.slackTol` (falling back to
 `OLF_GPU_DBG_CONV_EPS` / `OLF_GPU_DBG_SLACK_TOL`) and tightened OLF's Newton criterion and slack band on both arms; the
@@ -508,7 +516,9 @@ control off, so rte6515 and network.xiidm never move a tap: their CPU references
 `@EnumSource` runs the modes in the enum's declaration order, CONTINUOUS_WITH_DISCRETISATION first, whatever order
 `names` lists them in.)
 
-### #94 — GPU sensitivity analysis provider: step 1, the AC load flows on the device (2026-11-09)
+### #94 — GPU sensitivity analysis provider: DONE and measured on a device; host and coverage follow-ups OPEN (2026-11-09)
+
+> **Audit 2026-11-29.** M1–M4 are on main and on `gb/main-gpu-integration-arrays` (cdd9cb70, 5d8ee7b4, 3758fe36, d35b396a), one AC + DC provider since 83564ca8 (2026-11-25), so "a DC run is OLF's" below is stale. It ran on a device on 2026-11-14 (928fa9ab: 499/500 contingencies valued on the device), so "not yet run on a device" and Next 1–3 are done. `deviceBasisGivesOlfsSensitivities` is now `deviceContractionGivesOlfsSensitivities`. "open bug (1) in CLAUDE.md" was fixed on 2026-07-17 (463d1e86, a global device lock; the provider forces threadCount 1 by design). Still open: couplers and remote voltage control in the basis (`GpuPostContingencyBatch`), the adjoint, the `verifiedValues` maps, `participationByContingency`, post-action states.
 
 **Done (branch `gpu-sensitivity`), not yet run on a device.** `GpuSensitivityAnalysisProvider` (`sensi.gpu`,
 `@AutoService`, name `OpenLoadFlowGpu` like the load flow and security analysis providers) extends OLF's
@@ -724,7 +734,9 @@ first, on the current stack; post-action states once olf-gpu moves to OLF main.
 - **Then post-action states:** after the move, the same batch over contingency + operator strategy pairs (the security
   analysis's batch already composes strategies, `GpuStrategyComposer`), on top of #1385.
 
-### #85 — PLAN: post-contingency results without writing the state back (2026-11-09; P0 to P4 done 2026-11-11)
+### #85 — PLAN: post-contingency results without writing the state back (2026-11-09; P0 to P4 done 2026-11-11; P5 half done)
+
+> **Audit 2026-11-29.** P5 is half done: device-answered operator strategies are answered without the network (`strategiesWithoutNetwork`, `pairAnsweredWithoutNetwork`). Still open: a flow or bus monitor keeps a contingency on the network path (`!flowsMonitored() && !busesMonitored()`). OLF's hook is now plural, `resultsWithoutNetwork`. `docs/network-xiidm-gpu-profile.md` is not in this repo.
 
 Plan: `docs/device-final-results-plan.md` (written on branch `device-final-results`, now on `state-view`). For every
 device-answered contingency the host applies the contingency to the `LfNetwork`, injects the state into the equation
@@ -795,6 +807,8 @@ and 97.2 / 95.5 s). Results in the plan's §4, P4.
 
 ### #64 — FIXED: a re-homed member's reactive limit read from the wrong row (2026-09-30)
 
+> **Audit 2026-11-29.** Confirmed. The fix is 9b957d3d; `GpuAcOuterLoopPacks` is now `ReactiveLimitsPacker` / `RemoteMemberQPacker`.
+
 Worst distributed-active-power difference **1.328 MW -> 7.5e-09 MW** on the contingency, and
 the scope's worst **1.328 MW -> 1.398e-03 MW**. One missed reactive pin was worth 1.328 MW.
 
@@ -836,7 +850,9 @@ before looking at the water-fill arithmetic.
 Suite 177/177 + GpuLoadFlow/GpuFullNewton/GpuAcStructures/GpuLineSearch green; checkstyle
 unchanged at 220.
 
-### #66 — The scope's last disagreement: the two arms solve slightly DIFFERENT systems (2026-09-30)
+### #66 — FIXED: the scope's last disagreement: the two arms solved slightly DIFFERENT systems (2026-09-30; fixed 2026-10-01)
+
+> **Audit 2026-11-29.** FIXED by 6a7e69f5 (2026-10-01): the device's robust-mode exemption is OLF's own predicate (role 3, `REMOTE_ROBUST_MODE_EXEMPT`, `RemoteMemberQPacker.isOlfRobustRemoteController`, gate in `reactive_limits.cu`). The DAP gap had a separate cause (9.6e-04 MW after #69/#68). Still open: F, the harness compares bus voltages only. Most traces cited below were deleted (QROW_TRACE, DISTRQ_DUMP, FREECTL_TRACE, TARGET_ROW, DBG_CONV_EPS); the OLF-side dumps are not on the current dependency.
 
 OPEN, narrowed to one sentence and with the instrument that makes it chaseable now in place.
 Worst 1.398e-03 MW at default criteria, over the `assertTrue(worstDistributed < 1e-3)` assertion.
@@ -1060,7 +1076,9 @@ row". It does NOT cover "this member's row IS a relocated dummy that must host a
 so the sharing has nowhere to live and extraction falls back to the own-Q balance. That is very
 likely also what draws the `PLAN:VC_REMERGE_MULTI` boundary (47 of the 55 plan refusals).
 
-### Implementation plan (drafted 2026-10-01, NOT started)
+### Implementation plan (drafted 2026-10-01; started, retracted, superseded by the #66 fix)
+
+> **Audit 2026-11-29.** Started as `canonicalMemberMode` (0ea6c69c), its premise retracted and the flag removed; superseded by the class-3 fix of #66 (6a7e69f5).
 
 **A. What OLF does — verified in `AcEquationSystemCreator`.**
 `createGeneratorReactivePowerDistributionEquations` walks `getMergedControllerElements()` and for
@@ -1689,6 +1707,8 @@ invisible to it, in the base as much as in a contingency. Worth closing on its o
 
 ### #65 — Duplicate target overrides: measured, then fixed at the producer (2026-09-30)
 
+> **Audit 2026-11-29.** Superseded by #70 (74bd92b7): `GpuBatchOverrides.add` is last-wins in place with `conflictingAddCount`, so no duplicates remain; FIXED_VARIABLE rows are skipped too (`GenOutageSeed`); `OLF_GPU_OV_DUP_TRACE` was removed.
+
 RESOLVED. Kept because the METHOD is the reusable part, and because ~200 benign duplicates
 per run remain.
 
@@ -1749,7 +1769,49 @@ target) but they are still invariant violations: `OLF_GPU_OV_DUP_TRACE` reports 
 future `conflictRows > 0` is a regression.
 
 
-### #63b — superseded by #63 above (kept for the measurement recipe)
+### #63 — DONE: a re-homed voltage main that is already PINNED (2026-09-30; on the device since #72)
+
+> **Audit 2026-11-29.** Restored: 6e92454f dropped this entry by accident while recording #66. "STILL OPEN" below is done: the pinned re-homed main is on the device since #72 (2f27dcfe), and the `PLAN:VC_REMERGE_PINNED_MAIN` refusal was removed (482a6f51 / ae799d6f, 2026-10-22).
+
+Violation gap **71 -> 0** on the full busbar scope. The CAUSE is found and named; the fix in
+place is a plan-time refusal, so the on-device version below is still open.
+
+`BUS-6194_BBS_2` loses the middle of three coupled sections; the VC group re-homes to
+VL-6194_2 as a local main and `reHomedPvEntry` installs a VOLTAGE IDENTITY on its own row —
+without checking that the bus's reactive-limit entry is ALREADY PINNED (`baseLimitType=2`).
+A bus pinned at its reactive ceiling cannot hold its voltage: OLF has it as PQ.
+
+The whole chain, each step measured:
+
+1. host uploads row 12938 as mode 0, target 1.123 (`OLF_GPU_TARGET_ROW`)
+2. RL entry 993 for that bus is pinned, `lt=2` (`OLF_GPU_RL_TRACE` -> `GPU_RL_FINAL`)
+3. because it is ALREADY pinned, `reactiveLimitsBatch` never takes the switch path that would
+   set `mode[qidx] = 4`; it takes the "curve/SVC limit drift while pinned" branch, which writes
+   **only** `target[qidx] = lim - rlLoadQ` — no mode write
+4. device ENDS row 12938 at 0.6251 = maxQ - loadQ, mode still 0 (`OLF_GPU_FINAL_TARGET_ROW`)
+5. a mode-0 identity means x = target, so the bus VOLTAGE becomes the reactive limit:
+   `UNREALISTIC bus=VL-6194_2 v=0.625100000 band=[0.800, 1.200]`
+6. OLF's realistic-voltage check -> `FAILED` where OLF reports `CONVERGED` -> EMPTY result ->
+   all 71 of its violations lost, which was the entire scope gap
+
+**Fix in place:** refuse the identity when the entry is pinned
+(`PLAN:VC_REMERGE_PINNED_MAIN`, 3 contingencies on the full scope: BUS-6194_BBS_2,
+BUS-6157_BBS_1 and one more). Violations diff 71 -> 0, suite 177/177, and the scope's only
+genuine RUNTIME device failure is gone ("0 of them tried and failed", was 1).
+
+**STILL OPEN — put it back on the device.** This trades 2 contingencies to the CPU (device
+coverage 6552 -> 6550), and a CPU route is scaffolding. The on-device state is already known:
+a pinned bus IS mode 4 with `target = limit - loadQ`, which is exactly what the RL kernel
+writes — the ONLY wrong thing is the mode. So the re-homed entry should carry the PQ row form
+instead of `GenOutage.ROW_V_IDENTITY` when its entry is pinned, and `rlLocalVt` already exists
+to hold the 1.123 so `rlUnpinBatch`'s `mode[qidx] = pvForm; target[qidx] = savedTarget[rst]`
+can restore the identity if it later unpins. NOT implemented: the unpin path has to be
+verified, not assumed — every extension beyond a measurement cost something today (see the
+mode-0 guard in [[#65]], 1.06e-12 kV).
+
+### #63b — RESOLVED: superseded by #63 above (kept for the measurement recipe)
+
+> **Audit 2026-11-29.** The 0.6251 writer was the reactive-limit kernel's pinned-drift branch (#63, restored above: 6e92454f dropped it by accident on 2026-09-30); BUS-6194_BBS_2 is solved on the device since #72 (2026-10-05). The recipe's `OLF_GPU_FINAL_TARGET_ROW` and `OLF_GPU_DS_DEBUG` no longer exist.
 
 The writer named in #63 step 3. Was open, It is the WHOLE violation gap of the full busbar scope: 71 of 71.
 
@@ -1802,6 +1864,8 @@ raises the priority of deduplicating the override list to its documented last-wi
 
 ### #64c — superseded by #64 above (fixed)
 
+> **Audit 2026-11-29.** Fixed by 9b957d3d (#64); "Not yet investigated" below is historical, and the #63 it links to is restored above.
+
 The full busbar scope's only material DAP difference:
 `cpu=217.889505513 gpu=219.217524713 MW`, **1.328 MW**. Every other contingency is at or
 below 1.7e-02 MW and the bulk at ~3.7e-05. It also carries a violation delta of -1. Not yet
@@ -1810,6 +1874,8 @@ coupled sections, the population [[#62]]'s fixes moved most.
 
 
 ### #62 — Coupler relocation: a structural row a contingency un-relocates (2026-09-30)
+
+> **Audit 2026-11-29.** The override dedup "not yet done" was done in 74bd92b7 (`GpuBatchOverrides` replaces in place). The injection-override rows were never verified. `OLF_GPU_TARGET_ROW` / `OLF_GPU_DQISL_TRACE` were removed in af2a8bfe.
 
 FIXED (54a866a) for the two middle-section fixtures; the pattern is the thing to remember.
 
@@ -1895,6 +1961,8 @@ is not at zero — CLAUDE.md's "must be 0" does not hold here).
 
 ### #61 — GPU SA host overhead: the GPU is no longer the bottleneck (2026-09-21)
 
+> **Audit 2026-11-29.** L11's fix is 335a75a4 on the fork's `olf-local-patches-rebase` (695369da on `gb/main-gpu-integration-arrays`); e97bb4e57 cited below exists in no repository. L10's code exists (`DeviceDrivenDistributionLoop`, `readBatchSolveCount`). Timings unverified (need a GPU).
+
 H100, rte6515, 14,260 contingencies (all kinds but busbar sections), RTE params: GPU arm ~47–51 s on one
 host thread vs CPU 118.6 s (8 threads, warm) / 68.5 s (16), 0 differing violations. Of the GPU arm, only
 ~8 s is device solve: the rest is single-threaded host code — full `NetworkState.restore` per contingency
@@ -1907,6 +1975,8 @@ reported 0: the device's own DS passes were never reported — FIXED 2026-09-22 
 L11, an upstream OLF unit bug in injection threshold conditions — FIXED on olf-local-patches (e97bb4e57).
 
 ### #60 — Generator and load contingencies on rte6515: first fold (2026-09-16)
+
+> **Audit 2026-11-29.** Multi-generator curve buses were batched the same day (82d733b0: 101 -> 147 of 156), never recorded here. Whether the refused loads (INJECTION_OUTAGE_SHAPE) now batch needs re-measuring.
 
 Both kinds have been batchable and unit-tested for a while; what had never been run is a REAL set.
 `GpuVsCpuRte6515SaTest` can now pick its kinds — `OLF_GPU_SA_CTG_KINDS=branch,generator,load`, with
@@ -1985,6 +2055,8 @@ generator side is where the work is.
 
 ### #59 — Both routes build their phase tables with one function (2026-09-16)
 
+> **Audit 2026-11-29.** Confirmed; names changed: `GpuBatchPhases` -> `DevicePhases`, `rpcMaxTapShift` -> `incrementalTransformerReactivePowerControlMaxTapShift`, `solveQualifiedInChunks` takes `ChunkInputs`.
+
 The base load flow and the batched security analysis called the SAME nine builders with the SAME
 arguments from two places, 150 lines against 60. `GpuBatchPhases.build` is now the only one, taking a
 `Request` of which loops the run configures (the analysis fills it from its `BatchConfig`, the base from
@@ -2010,7 +2082,9 @@ positional phase arguments, several of the same type and several nullable, which
 phase gets mis-wired — a swapped pair compiles. They are one `GpuBatchPhases.Built` parameter now, the
 equation-system context folded in with them, and the chunk solver's body reads them off the record.
 
-### #58 — PLAN: what "every builder is total" would take (scoped 2026-09-16)
+### #58 — PLAN, not started: what "every builder is total" would take (scoped 2026-09-16)
+
+> **Audit 2026-11-29.** Not executed (the `tapRows.length == 0` skips and classes 3 and 4 still skip). Its motivation is gone: the host pause was deleted in 2853c666 without totality; totality now only decides how often a run leaves the device.
 
 Totality would let the four host-pause slots go. Since #57 it is an OPTIMISATION, not a correctness
 requirement: a builder that cannot represent a controller now hands the whole loop back loudly instead
@@ -2048,6 +2122,8 @@ let a production network name a class-3 or class-4 case, then fix that one.
 
 ### #57 — One ownership rule for both routes, and the partial-representation hole (2026-09-16)
 
+> **Audit 2026-11-29.** "The slots stay" is contradicted: 2853c666 (2026-10-21) deleted the driver pause and its slots. An incomplete loop now makes `requireComplete()` throw and the base load flow runs the CPU Newton-Raphson; the SA run goes to the CPU through `batchable()`.
+
 Asked why the four host-pause slots are needed when every loop has a kernel. Answering it found the
 hole they were only half covering.
 
@@ -2080,6 +2156,8 @@ work from porting AreaInterchangeControl and AutomationSystem: those two never u
 mechanism at all.
 
 ### #56 — The base load flow takes the same route as the SA (2026-09-16)
+
+> **Audit 2026-11-29.** Confirmed; the driver pause it refers to was deleted in 2853c666.
 
 `SecondaryVoltageControl` was the one in-kernel phase the base load flow never handed to the driver.
 The kernel landed on the chunk path, where it is the default; `GpuNewtonRaphson` builds every other
@@ -2209,7 +2287,9 @@ batch, but its STATE belongs to that batch size. The compaction path's destroy-a
 why, so nobody re-derives the same false economy. A bench that gets faster while corrupting memory is
 the reason to run the whole suite on a perf idea, not just the bench.
 
-### #30 — Multi-stage conditional actions
+### #30 — DONE: Multi-stage conditional actions (2026-10-15)
+
+> **Audit 2026-11-29.** DONE by e627df86: up to 3 conditional stages on the device, more on the CPU; test `GpuSaOperatorStrategyTest.multiStageStrategiesMatchCpu`. OLF evaluates every stage on the same post-contingency state, so stage-on-stage was never needed.
 Pending. The only item left **in** the operator-strategy machinery; everything else in #24
 is done. Single-stage conditions (True / violation / threshold) all qualify today via
 speculative precompute. Stage-on-stage needs the stage-1 state evaluated before stage 2 is
@@ -2217,7 +2297,9 @@ composed — i.e. a second warm continuation off the pair's own result, not one 
 scenario. That does not fit the current "a (ctg, strategy) pair is one extra BatchContingency"
 model, which is why it is the remaining architectural piece.
 
-### #34 — Slack-relocating contingencies (`ISLANDS_SLACK`)
+### #34 — DONE: Slack-relocating contingencies (`ISLANDS_SLACK`) (2026-10-10)
+
+> **Audit 2026-11-29.** DONE by 34ccde60: an outage that isolates the slack batches with OLF's relocated slack; the remaining shapes are refused as `PLAN:SLACK_RELOCATION_SHAPE`. The second shape (a switch outage with both sides energized) is likely covered by the coupler work, not proven.
 Pending, and **measure before building**. #33 left two node-breaker shapes on CPU. The big
 one: an outage that isolates the slack. CPU (`PropagatedContingency`) relocates the slack
 into the largest connected component and re-anchors there; the batched pack anchors its
@@ -2229,6 +2311,8 @@ switch outage leaving BOTH sides energized (the zero-impedance spanning tree wou
 be re-picked per scenario).
 
 ### #39 — Tap action on a transformer under ACTIVE voltage control
+
+> **Audit 2026-11-29.** Still open: `PLAN:CONTROLLED_OR_UNPACKED_TAP` still refuses (`InjectionOutagePlanner`).
 Pending; likely cheaper than when it was first carved out. `RatioTapChangerTapPositionAction`
 is batched, but a transformer under active voltage control falls back to CPU, because a
 controlled transformer's rho is a solver VARIABLE whose row moves (`computeQRow` relocates
@@ -2242,6 +2326,8 @@ just: pin rho via its identity row at the action's tap value.
 disable the control or keep regulating from the new position? Mirror it; do not invent.
 
 ### #27 — Batched-SA perf at the RTE 1e-4 criterion — RESOLVED by operating point
+
+> **Audit 2026-11-29.** Historical: the per-arm eps switch `OLF_GPU_SA_GPU_CONV_EPS` was removed (086d3c58); the x1.42 needs re-measuring at equal parameters before it is cited. No hysteresis work was done.
 Kept open only for optional work. The original framing ("GPU loses at 1e-4, recover it") is
 moot operationally: the per-arm eps split (`7ac0627`) measured, in ONE controlled run,
 **GPU@1e-7 warm 23.52 ms/ctg vs CPU@1e-4 33.45 ms/ctg → ×1.42**, violations 305=305,
@@ -2257,6 +2343,8 @@ when few scenarios are active). Worth it only if a consumer insists on eps=1e-4 
 Keep the fixed-iter bench and the SA tests at baseline for any such work.
 
 ### #40 — Batched transposed solve (adjoint/VJP) — ONE primitive, THREE consumers
+
+> **Audit 2026-11-29.** In progress, host-verified only. Consumer 3 (IncrementalPhaseControl) is not a consumer: OLF's `solveTransposed` there is the forward direction and #45 runs it in-kernel with forward solves, like consumer 2; only consumer 1 (GNN/VJP) remains. Paths moved: `native/cudss-swap.sh` -> `tools/cudss-swap.sh`, `applyAdjointMatching` now in `olf_gpu_dc_jni.cu`, the OLF version is 2.5.0-SNAPSHOT-gpu.
 In progress: the cuDSS workaround's steps 1a/1b done 2026-07-22; the transposed solve on our own batched LU written
 2026-11-09, verified on the host, NOT yet run on a device (see "On our own batched LU" below). The single
 highest-leverage missing capability on the batched device path,
@@ -2639,7 +2727,9 @@ already handles both (see "Active-set / control handling in the CPU adjoint" bel
 Blocked on RTE Nexus access.
 **Standing constraint: never read or load `.arc` files or any real network data.**
 
-### #67 — the non-batched tail is a CONVERGENCE problem, not a factorization one (2026-10-01)
+### #67 — SUPERSEDED: the non-batched tail is a CONVERGENCE problem, not a factorization one (2026-10-01)
+
+> **Audit 2026-11-29.** "Zero recovered" was retracted (cf5ecf27) and the retry turned on (351d37c0: recovered 39); f380cd2a removed the switch, the retry is unconditional. The per-row target diff was done and answered as an iteration-budget problem (4701c24c); the rest continues in #69/#68.
 
 **Why it was opened.** 117 of 6667 contingencies do not batch on rte6515's full busbar scope
 (`GPU precomputed on device: 6550 / 6667`), and the no-CPU-fallback goal wants them on device.
@@ -2873,7 +2963,9 @@ tail). The 21 plan refusals are now listed with their reason: 11 `VC_REMERGE_MUL
 4 `VC_REMERGE_RELOC_VROW`, 1 `ISLANDS_SLACK` (validator). Full suite 308 tests, the one failure the pre-existing
 coupler-chain first-step test.
 
-### #71 — the base main SURVIVES a middle-section loss and a second cluster forms (2026-10-05, DESIGN)
+### #71 — DONE: the base main SURVIVES a middle-section loss and a second cluster forms (2026-10-05)
+
+> **Audit 2026-11-29.** Implemented as per-scenario subgroup labels (48a7717f: `setBatchDistrQSubgroups`, `chooseCarrierRowInSubgroup`); the detached-pilot design was not built. Still on the CPU: `VC_REMERGE_REMOTE_SUBGROUP` (remote controllers behind a surviving main).
 
 The largest of the 21 plan refusals left after #70 (`PLAN:VC_REMERGE_MULTI`, ~9 contingencies: BUS-6002_BBS_2/3/4,
 BUS-6139_BBS_2/3, BUS-6218_BBS_2/3, BUS-6134_BBS_2, BUS-689_BBS_2, BUS-710_BBS_2): the lost section is the one
@@ -2922,7 +3014,9 @@ the pre-existing coupler-chain first-step test. **Left: 10 plan refusals on OLF-
 pinned main's balance riding a carrier of ITS subgroup with its identity kept), 4 `VC_REMERGE_RELOC_VROW` (the
 elected main's own V row hosts a LIVE coupler's ZERO_V), 1 `ISLANDS_SLACK` (#34).
 
-### #72 — pinned re-homed mains and re-homed mains under a live coupler (2026-10-05, IN PROGRESS)
+### #72 — DONE: pinned re-homed mains and re-homed mains under a live coupler (2026-10-05)
+
+> **Audit 2026-11-29.** DONE by 2f27dcfe; the BUS-6029 residue went to #73 (DONE); the no-unpin guard and the `PINNED_MAIN` refusal were removed by 482a6f51 / ae799d6f (2026-10-22); ISLANDS_SLACK batched by 34ccde60.
 
 **PINNED_MAIN (5).** OLF's post-contingency switches (saved CPU arm, `OLF_RL_TRACE`) settle it: the pinned
 bus is PQ at its limit and a cluster with NO enabled controller keeps `BUS_TARGET_V` off (BUS-6194_BBS_1 and
@@ -3023,6 +3117,8 @@ mattered beyond VL-6231_0 being a pilot-self pilot.
 
 ### #74 — the DAP tail's head: a relocated child's curve read its own PHI row (2026-10-05, DONE)
 
+> **Audit 2026-11-29.** Confirmed; the kernel half is still not proven by a fixture.
+
 The worst remaining `distributedActivePower` difference, BUS-4467_BBS at 9.564e-04 MW, carried the same bus
 signature as #73 (BUS-6231_BBS_1/2 worst, then 6171/5976/6225/6005) with a 1.85 MW second slack round. Measured
 against OLF pass by pass (`OLF_OL_TRACE` + `OLF_DS_TRACE` on the CPU arm, `OLF_GPU_LOOP_TRACE_CTG` on the device):
@@ -3072,6 +3168,8 @@ sub-1e-4 MW tail.
 
 ### #75 — the DAP tail below 1.4e-4 MW is KLU's forward error read by OLF's stopping criterion (2026-10-05, MEASURED)
 
+> **Audit 2026-11-29.** Measured on cuDSS with a fixed IR=4; the default is now our batched LU with adaptive refinement (1b6ae05e, 717c87d9). The KLU forward-error confirmation was never done.
+
 BUS-716_BBS, the head of the tail after #74 (1.353e-04 MW), differs at the FIRST slack check: OLF `DS_PASS
 mismatch=0.057195631`, device `dsRem=0.057196984834` — 1.354e-06 pu = the gap — with no switch and no
 pre-distribution before it (`previousMismatch=0`). Both arms' first post-contingency Newton solve, traced
@@ -3117,6 +3215,8 @@ zero-impedance branches.
 
 ### network.xiidm, full non-busbar scope: wall time vs a 20-thread CPU (2026-10-06, injection-scope)
 
+> **Audit 2026-11-29.** The 1-thread arm was done in #79; `OLF_GPU_SA_CPU_THREADS` and `OLF_GPU_SA_COLD_ONLY` were removed. How FUCZ/FUDC are handled now is undetermined.
+
 `OLF_GPU_SA_CASE_FILE=network.xiidm OLF_GPU_SA_CTG_KINDS=branch,generator,load,hvdc,svc,shunt,battery
 OLF_GPU_SA_GEN_MIN_KV=0 OLF_GPU_SA_LOAD_TOP=100000` = 24379 contingencies (10540 branches, 6071 generators, 7495
 loads, 6 HVDC, 6 SVC, 240 shunts, 21 batteries), RTE parameters, this branch at cf2fd96 (base-outer7-divergence
@@ -3134,6 +3234,8 @@ other switches), so the exact comparison is run separately against a 1-thread ar
 needs more than the 3 h first budgeted (exit 124 at 10800 s), re-run with 6 h.
 
 ### #84 — why ReactiveLimits costs so much: three buses oscillating to the switch cap (2026-10-07)
+
+> **Audit 2026-11-29.** The switch-back tolerance landed in the OLF fork as `reactiveLimitsPqPvSwitchVoltageDeadband`, default 0 (137246c9); the GPU kernels do not read it yet (only the generated rule header has it), so a non-zero value is not followed on the device. The GPU RL_REASONS counters were deleted; the fork's CPU_RL_CHECK / OLF_RL_BUS_TRACE were never committed.
 
 Read from the existing 20-thread CPU trace (`OLF_OL_TRACE=1 OLF_RL_TRACE=1`, contingency-labelled; no new run):
 170,898 unstable ReactiveLimits checks (= re-solves) over 24,296 contingencies. Causes: PV->PQ only 67.8 %, PQ->PV
@@ -3174,7 +3276,9 @@ Instrumentation (now built and run): fork
 device `OLF_GPU_RL_REASONS=1` tallies each checked scenario's causes from the per-entry switch codes and prints
 `GPU_RL_PASS` per RL re-solve pass (active scenarios, ms, batched iterations); `native/cuda/rl_reasons.py cpu|gpu`.
 
-### #83 — what the outer loops cost on the device (2026-10-07)
+### #83 — SUPERSEDED: what the outer loops cost on the device (2026-10-07)
+
+> **Audit 2026-11-29.** Measured on the per-pass driver; the "per-pass fixed cost" lever is superseded by 66976c39 (2026-10-29: the outer loops run inside the batched Newton loop).
 
 `OLF_GPU_PHASE_TIME=1` now splits the driver's time per outer pass: the FIRST solve of a call, each RE-SOLVE charged to
 the loop whose check triggered it, and each CHECK charged to the loop checked (`GPU_OL_TIME` lines; stream synced at
@@ -3199,6 +3303,8 @@ largely fixed amount. That per-pass fixed cost is the next thing to break down (
 iterations per pass, host syncs).
 
 ### #82 — network.xiidm profile, round 3: the host side of the per-contingency loop (2026-10-07)
+
+> **Audit 2026-11-29.** The host-side changes are kept, but the fork's incremental variables index these timings rely on (32a4ba56, 0afe4ffd, `olf-local-patches`) is NOT on the current dependency `gb/main-gpu-integration-arrays`: re-measure or re-port.
 
 GPU-only cold run (`OLF_GPU_SA_GPU_ONLY=1`), 24,379 contingencies, code at 60c3cc7 (refinement step back to 1 on
 coupler systems): **123.0 s**. Split (`OLF_GPU_PHASE_TIME`, `OLF_SA_PROFILE`, JFR at 10 ms — JFR samples Java only,
@@ -3266,6 +3372,8 @@ update (1.7 s). The device solve is cuDSS-bound and its count is OLF's.
 
 ### #81 — the fork's CPU arm against the OFFICIAL pypowsybl (2026-10-07)
 
+> **Audit 2026-11-29.** Confirmed; the scripts are now in `tools/pypowsybl`; measured on the pre-port dependency.
+
 Same scope as the harness (all kinds but busbar), same parameters: the harness's list exported with the new
 `OLF_GPU_SA_CTG_DUMP=<file.json>` (powsybl contingency-list JSON, then stops), run by `native/pypowsybl/pp_sa.py`
 in a venv with pypowsybl 1.16.1 (OLF 2.3.0, core 7.3.0): RTE JSON load-flow parameters, the harness's increased
@@ -3323,6 +3431,8 @@ the base, lost): OLF switches vlb back to PV then pins it MAX_Q at 0; it passes 
 old silencing (vlb 5.7e-05 kV off), checked before the old behaviour was removed.
 
 ### #79 — where the Newton work goes: outer loops, refinement, analyses, CPU replay (2026-10-06, injection-scope)
+
+> **Audit 2026-11-29.** Measured on cuDSS; the per-contingency GPU record was done in #80; the refinement and row-scaling levers concern cuDSS, no longer the default solver.
 
 Asked: how many symbolic analyses run; whether fewer triangular solves is a lever at all when the GPU must do
 the CPU's Newton iterations; the CPU replay's cost; how many contingencies really need outer loops versus being
@@ -3402,6 +3512,8 @@ the precompute. On scopes with more plan refusals this number is what to watch.
 
 ### #78 — the in-suite flake was a device read-before-write (2026-10-06, injection-scope)
 
+> **Audit 2026-11-29.** FIXED: the zeroing is unconditional (`device_buf.cuh`); "the switches stay" is stale, the poison / zero / alloc-trace switches were removed (2265ca94, af2a8bfe).
+
 `devicePilotLosingItsOwnGeneratorWithPinningSurvivorMatchesCpu` (#76) failed in 3 of 7 runs of its class and
 never alone, two shapes: vlp_b 2.2e-6 kV off (two DIFFERENT wrong values across runs) or the device failing
 outright on a 4-bus batch of one (`robust-attempted=1 recovered=0`, "the batch must ENGAGE"); once a second
@@ -3432,6 +3544,8 @@ the fixture suites 226/226; the network scope cold 121.3 s with zeroing on (116.
 69.4 s, within the run-to-run spread), identical statuses and the same FUCZ/FUDC device failures.
 
 ### #77 — network.xiidm cold GPU run, where the 207 s go (2026-10-06, injection-scope)
+
+> **Audit 2026-11-29.** D-A / D-B / H1 / H3 landed and were since made unconditional; the refinement settings are `GpuLoadFlowParameters` (717c87d9); the cuDSS-solve lever is superseded by the batched-LU default (1b6ae05e).
 
 Same scope and arms as the wall-time entry above, instrumented the rte6515 way (`OLF_SA_PROFILE=1
 OLF_GPU_PHASE_TIME=1 OLF_GPU_SA_JFR=<file>`, then a separate run under Nsight Systems, `nsys profile --trace=cuda`
@@ -3611,7 +3725,9 @@ shape). On the islanded channel the device spends its iteration budget on the em
 CPU fallback); with the frozen channel it batches and matches at 1e-12. Suite 207 tests, busbar scope
 (6604/6667, 503923 violations, DAP worst 1.353e-04) and branch scope (9040/9042, 583458, 7.33e-07) unchanged.
 
-### #70 — host the surviving REMOTE cluster of a split voltage-control group (2026-10-04, IN PROGRESS)
+### #70 — DONE: host the surviving REMOTE cluster of a split voltage-control group (2026-10-04)
+
+> **Audit 2026-11-29.** DONE: single-cluster re-home (74bd92b7, ab951156); the 21 refusals were closed by #71, #72, 482a6f51 and 34ccde60; the coupler-chain first-step failure was fixed by 709d3eff.
 
 **What `VC_REMERGE_MULTI` actually refused.** `OLF_GPU_QUALIFY_TRACE` on the full busbar scope, with
 the contingency id now on the `reHome` line: **46 distinct refused re-homes**, 31 of them exactly
@@ -3815,7 +3931,9 @@ Newton step differs from OLF's dense one by 1.37e-6 (passed on 2026-09-28 logs).
 (`GpuAcNewtonSolver.solve`, maxIter 1), untouched today; to bisect separately (a first-step difference IS a
 fill/Jacobian difference on a relocated coupler chain).
 
-### #69 — the non-batched tail SPLIT: 55 are genuinely lost, and one class is an OUTER-loop cycle (2026-10-02)
+### #69 — RESOLVED: the non-batched tail SPLIT: 55 are genuinely lost, and one class is an OUTER-loop cycle (2026-10-02)
+
+> **Audit 2026-11-29.** The cycle is AcHvdcAcEmulationLimits, fixed in #69/#68 (b6e88abe); the plan refusals were hosted by #70–#72; the robust retry is unconditional (f380cd2a).
 
 **The split, measured.** New `OLF_GPU_SA_STATUS_LIST=1` lists every NON-CONVERGED contingency of each
 arm BY ID (the aggregate counts only say the arms agree; the ids say WHICH contingencies OLF itself
@@ -3905,7 +4023,9 @@ fails, which is the trap that made [[#67]] look like an equation bug) and trace 
 **Which outer loop cycles is NOT yet identified** for the `BUS-1219_BBS` class — that needs the
 device's outer-loop driver trace, not another convergence trace.
 
-### #68 — the HVDC AC-emulation target lands on a relocated converter bus's ZERO_PHI row (2026-10-02)
+### #68 — REOPENED and FIXED: the HVDC AC-emulation target lands on a relocated converter bus's ZERO_PHI row (2026-10-02; fixed 2026-10-05)
+
+> **Audit 2026-11-29.** The "not a defect" closure below is wrong: reopened and fixed in #69/#68 (b6e88abe, `CouplerTreeReHoming.relocatedPRow`). The #67 leads here are superseded by #69.
 
 Found by doing what the equation-identity comparison could not: diffing the NUMBERS. Added
 `OLF_GPU_ROWMODE_DUMP_ALL=1` (the existing `OLF_GPU_ROWMODE_DUMP_CTG` prints only rows DIFFERING
@@ -4289,13 +4409,17 @@ reconciled and is the next thing to nail down after the loss.
 
 ## Not tracked, but outstanding
 
-- **Split-bench re-run after the #38 refactor.** Interrupted before it ran. The refactor is
+- **OBSOLETE (audit 2026-11-29): superseded by the 2026-09 production-bench rows (0/0/0); the per-arm eps lever `OLF_GPU_SA_GPU_CONV_EPS` was removed on 2026-11-17 and is not to be revived.** Split-bench re-run after the #38 refactor. Interrupted before it ran. The refactor is
   behaviour-neutral in principle (same values reach the JNI call) and the full suite passes,
   but this bench is what would expose a mis-wired `dsRejectResidual` — a wrong value flips
   scenarios to CPU fallback and tanks the GPU time. Baseline to beat: GPU warm ~23.5 ms/ctg,
   ×1.42, from `7ac0627`. Run with `OLF_GPU_SA_GPU_CONV_EPS=1e-7` on an idle box.
 
-### #41 — Outer-loop ordering & composition in the DEVICE batch path (investigated 2026-09-11)
+## Landed 2026-09 (the device driver's outer loops; statuses checked 2026-11-29)
+
+### #41 — CLOSED: Outer-loop ordering & composition in the DEVICE batch path (investigated 2026-09-11)
+
+> **Audit 2026-11-29.** All of A–E done or obsolete: every loop is a device phase in OLF's order, with no orchestrator (91a44ac8), no pause (2853c666), no hybrid (f9b08414); the driver is the only mode (e3d1652d).
 
 **Problem.** The GPU DEVICE batch path runs host orchestrators in a sequence that differs from
 OLF's `DefaultAcOuterLoopConfig` ordering, AND does not implement OLF's nested stabilization
@@ -4400,6 +4524,8 @@ E. **Base LF on GPU.** Currently the base LF uses `GpuNewtonRaphson.run()` with 
 
 ### Sensitivity-dependent loops — kernel port assessment (2026-09-12)
 
+> **Audit 2026-11-29.** The SVC row's "deferred" is stale: the SVC kernel phase landed 2026-09-15/16 and is the default (5f5684b3, next entry). `solveBatchSensitivities` was removed on 2026-10-21 for the in-driver `sensitivitySolve`.
+
 `solveBatchSensitivities` is a FORWARD solve (`J dx = e_i`), NOT transposed. This means
 IncrementalTvc and IncrementalShuntVc are NOT blocked on task #40.
 
@@ -4426,6 +4552,8 @@ each flow term to its J column positions (the scatter table already has this), (
 reads J[term_cols] · dx[term_cols] → flow sensitivity. Medium effort, NOT blocked.
 
 ### SecondaryVoltageControl — the in-kernel phase (landed 2026-09-15, DEFAULT)
+
+> **Audit 2026-11-29.** The pause fallback was deleted on 2026-10-21 (2853c666): a refused SVC goes to the CPU. Still open: validation above N = 4.
 
 The earlier "blocked on task #40" verdict was WRONG. OLF's `SecondaryVoltageControlOuterLoop` builds
 its sensitivities with `j.solveTransposed(rhs)` — the very call `NewtonRaphson.run` uses for the
@@ -4504,6 +4632,8 @@ does identical work in every one of these runs and ranged 96 s to 109 s, so diff
 are not attributable.
 
 ### #42 — Base load flow on the FULL device driver + in-kernel incremental TVC (landed 2026-09-14)
+
+> **Audit 2026-11-29.** The driver is the ONLY GPU load flow mode since 2026-10-16 (e3d1652d, the `OLF_GPU_DRIVER_OUTER_LOOPS` / `olf.gpu.driverOuterLoops` switch removed); the host-paused restart was deleted (2853c666).
 
 **Outcome.** With `OLF_GPU_DRIVER_OUTER_LOOPS=1` the SA's base load flow is a batch-of-one on the SAME
 driver as the contingency chunks: DistributedSlack, HVDC freeze/limits, MonitoringVoltage,
@@ -4627,6 +4757,8 @@ starting with the host-paused loops (order 7–10) on the base.
 
 ### #45 — Flow-observed incremental loops in-kernel: RPC + incremental phase (landed 2026-09-15)
 
+> **Audit 2026-11-29.** The orchestrator kept for a non-closed controlled branch was deleted (91a44ac8): such a branch goes to the CPU. "SVC orchestrator left" is stale (SVC is a kernel phase).
+
 `LOOP_PHASE_KERNEL` (OLF order 7, phase CONTROLLER + LIMITER) and `LOOP_TRPC_KERNEL` (order 9, RPC)
 share one controller table and one step (`flcStep(kindMask)`). Per (scenario, controller):
 `flcCheckBatch` evaluates the CONTROLLED branch's flow at the current state — P/Q through the
@@ -4648,6 +4780,8 @@ chunk path's host orchestrators left: SecondaryVoltageControl (transposed solve,
 non-incremental TVC / shunt VC flows followed the same day (#47).
 
 ### #53 — fixTransformerVoltageControls is a per-SCENARIO check (2026-09-16)
+
+> **Audit 2026-11-29.** Confirmed (6ac7808d); the test is now `DiscreteTransformerVoltageControlFixMaskTest`.
 
 The last of the four gaps in the ported phases: the freeze approximation. The generator freeze itself
 was already OLF's (`GeneratorVoltageControlManager` frozen at `q.eval()`, restored at COMPLETE); what
@@ -4689,6 +4823,8 @@ energized when that line opens, and the base mask and the scenario's differ exac
 
 ### #52 — Remote LIMITER phase control, and the tap table without reflection (2026-09-16)
 
+> **Audit 2026-11-29.** Confirmed (8d514f84); the tap table now comes from `getTapModels()` (28f20037); the JAVA twin test went with the hybrid.
+
 Two of the four gaps left in the ported phases. Both turned out to be self-imposed.
 
 **Remote LIMITER phase control.** A CONTINUOUS phase control in LIMITER mode whose regulation
@@ -4712,6 +4848,8 @@ after this: the branch carries a continuous `SimplePiModel` and has no taps, whi
 controller never does.
 
 ### #51 — Gaps inside the ported phases: robust mode, forced-PV, distributed slack (2026-09-16)
+
+> **Audit 2026-11-29.** Confirmed; the five distributed-slack fallbacks are still open (`GpuSaRunScope`, `distributed_slack.cu`).
 
 Three of the gaps left inside the phases that are already on the device. All three were
 verified against the current code first — two of the three turned out not to be what the
@@ -4811,7 +4949,9 @@ The rest are fallbacks rather than divergences, with what each one needs:
 - **Custom `ContingencyActivePowerLossDistribution` SPI, whole-run CPU.** Only the "Default" impl
   is replayed host-side; an arbitrary SPI cannot be.
 
-### #50 — PLAN: fold the JAVA hybrid into the driver's host-slot mechanism (reviewed 2026-09-16)
+### #50 — CLOSED (superseded): fold the JAVA hybrid into the driver's host-slot mechanism (reviewed 2026-09-16)
+
+> **Audit 2026-11-29.** Done another way: the hybrid was deleted (f9b08414), AreaInterchangeControl and AutomationSystem were ported as device kernels (53d13250, 34965f5d, 1a213405, 43c50698), the host slots were deleted (2853c666).
 
 Not started. A review, not a design commitment — the measurement in stage 0 decides whether it is worth
 doing at all.
@@ -4895,6 +5035,8 @@ into one question: does the kernel own this loop, or does it have a host slot.
 
 ### #49 — Host orchestrators deleted; the device driver is the default (2026-09-16)
 
+> **Audit 2026-11-29.** The pause fallback was deleted on 2026-10-21 (2853c666); since 2026-10-16 the driver is the only mode, with no opt-out (e3d1652d).
+
 Every decision loop that ran AFTER the device sweep is gone: `GpuBatchSecondaryVc.orchestrate`,
 `GpuBatchVoltageMonitoring.orchestrate`, `GpuBatchContinuousPhase.orchestrate`,
 `GpuBatchIncrementalTvc/ShuntVc/FlowControl.orchestrate`, `GpuBatchSimpleTvc` and
@@ -4923,6 +5065,8 @@ way (9040/9042, the same 2 knife-edge lines) and the driver is never slower.
 charge of the base.
 
 ### #48 — Obsolete gates lifted, and the SecondaryVoltageControl ORDER gate (2026-09-15)
+
+> **Audit 2026-11-29.** Gates (a) and (b) confirmed. The SVC order gate and the pause are superseded by the SVC kernel phase (5f5684b3); the pause was deleted (2853c666), the order-gate test removed, `OLF_GPU_SVC_HOST_ORCHESTRATOR` removed (53f0451e).
 
 Three gates written for the host-orchestrator world were re-examined once every control loop became a
 driver phase.
@@ -4998,6 +5142,8 @@ buys wall time, not correctness.
 
 ### #47 — Discrete TransformerVoltageControl and WITH_GENERATOR shunt VC in-kernel (landed 2026-09-15)
 
+> **Audit 2026-11-29.** The REMOTE freeze is in-kernel since d3ace412; the per-scenario connectivity approximation was closed by #53; the host machines and `OLF_GPU_TVD_REJECT_CARRIER_CLAMP` were removed (2b100f73).
+
 `LOOP_TVD_KERNEL` (OLF order 8) runs OLF's non-incremental transformer loops per scenario, one thread
 per scenario (OLF keeps ONE step for all controls): AFTER_GENERATOR (`tvdMode 0`) — INITIAL enables
 every group whose pilot is out of its deadband (TransformerRatioManager bounds computed over the
@@ -5066,6 +5212,8 @@ driver off and on.
 
 ### #46 — Continuous PhaseControl in the phase phase (landed 2026-09-15)
 
+> **Audit 2026-11-29.** The remote LIMITER is batched since #52; the orchestrator was deleted (#49); `initialize()` is forwarded for every loop, HVDC included.
+
 `cphCheckBatch` shares `LOOP_PHASE_KERNEL` with the incremental kinds (`nCph > 0` selects it).
 Per (scenario, controller) at the phase slot's FIRST check (`dCphIter[s] == 0`): a CONTROLLER
 switches off — its a1 row leaves mode 3 (free a1, P block re-emitted) for the identity pinned at
@@ -5084,6 +5232,8 @@ upload. 10/10 phase tests at 1e-12, driver off and on.
 
 ### #44 — Shared-group incremental TVC in the TVC phase (landed 2026-09-15)
 
+> **Audit 2026-11-29.** Confirmed; the "driver off" mode no longer exists.
+
 `tvcGroupDecisionBatch` replaces the per-controller decision kernel: one thread per (scenario,
 controlled-bus group) runs OLF's `checkAndAdjustControlledBus` — `adjustWithOneController` (full
 diffV, maxTapShift) for a singleton, `adjustWithSeveralControllers` (one tap per controller per pass
@@ -5095,6 +5245,8 @@ MatchesCpu` runs its 3-member group in-kernel (`nCtrl=3 nGroups=1 kernel=true`) 
 off and on.
 
 ### #43 — In-kernel IncrementalShuntVoltageControl (landed 2026-09-15)
+
+> **Audit 2026-11-29.** Confirmed; the shared-group incremental shunt test is still missing.
 
 `LOOP_SHUNT_KERNEL` at OLF order 10, same shape as the TVC phase: `shcDeadbandCheckBatch` per
 (scenario, controlled-bus group) → one unit-RHS solve per needed controller at its SHUNT_B identity

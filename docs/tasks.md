@@ -147,6 +147,50 @@ factors (`GpuLodfCalculator`).
   numbers on this base (`docs/numbers.md` DC rows are from September); (3) fold the DC dependency into
   `olf-local-patches` (one OLF version again) once the seams settle.
 
+### #100 — OPEN: the device structure from OLF's fixed structure, not its own (2026-11-29)
+
+OLF's fixed Jacobian (`AcJacobianStructure.FIXED`, the default on the dependency) already holds what the device
+rebuilds: slots and their modes (`FixedEquationSystem`, "the GPU's row mode"), a pattern built ONCE for every
+contingency of a security analysis (`Scope.ALL`: each equation on its own slot and on its candidates, a diagonal per
+slot; the SA keeps the layout through contingencies with the index's ghost mode), and every contingency recorded
+against that base as flat tables (`AcContingencyRecords`: slot modes and targets, disabled elements, generator, load,
+shunt and tap changes; `onBaseStructure` false flags the rare one the base cannot express). The device's own
+counterparts: the stable rows and activation (`ExtractionColumns`, `GpuAcActivationExtractor`), the superset CSR
+(`csr_pattern.cu`), the per-contingency planning (`plan/*`, slot tables).
+
+**Done:** `FixedStructureShadowTest` (no GPU, 3f788e08): on the same solved system, OLF's slots and the device's
+activation place the same active equations on every case (plain, remote voltage control with DISTR_Q, transformer and
+shunt voltage control, HVDC AC emulation, zero impedance), on the same rows except the zero-impedance sub network,
+where the device relocates two BUS_TARGET_Q and one ZERO_V. It compares rows only, not the patterns.
+
+**Device-only, by construction:** the moves for the diagonal (coupler-tree relocation, cross identities, dead-bus
+rows, the zero-diagonal repair, pivot delays, refinement). The CPU needs none of them with the same single symbolic
+analysis because KLU pivots across the column at each numerical factorization; the batched factorizations pivot only
+inside a supernode (one pattern for every lane). OLF's placement already removes the structural zeros
+(`FixedStructure.addCandidatesAgainstZeroDiagonals`). See #98 for a way to lift that restriction.
+
+**Next, in order:**
+1. Rows and row modes from OLF's slots, the device's relocation kept as an override on zero-impedance groups only;
+   the shadow test as the guard (host code, no GPU).
+2. On the CPU: over an SA's real contingency list, count `onBaseStructure == false`, the `MODE_OTHER` slots per
+   contingency and the pattern builds; and factorize OLF's matrix in slot order without pivoting against KLU, to see
+   which device moves are still needed.
+3. The pattern from `FixedStructure` (`getColumnStart`/`getRowIndices`/diagonal) instead of `csr_pattern.cu`; checked
+   entry by entry against the native pattern and by the GPU suites (needs the GPU).
+4. The per-contingency planning from `AcContingencyRecords`, shadow first; `onBaseStructure == false` to the CPU.
+
+### #99 — DONE: built on gb/main-gpu-integration-arrays, the packers on OLF's array tables (2026-11-28)
+
+The OLF dependency moved to the fork's `gb/main-gpu-integration-arrays` (2.5.0-SNAPSHOT-gpu: the integration branch
+with gb/all-fixes and the outer loops and network tables on arrays, OLF #242 and follow-ups). e1c5bf61: the
+`restoreBaseState(ModifiedElementsCollector)` hook (both restores keep their own behaviour, not OLF's partial default),
+`onGeneratorStatusChange` clears the extraction cache, CI/README/CLAUDE.md name the branch. 2076da52: the vectorized
+open-branch, shunt, HVDC and load term arrays are accepted and packed; `GpuBranchVectorValues` mirrors the vector's
+single sine/cosine of `d` (state view bit-exact again). 28f20037: the packers read the per-tap rows, shunt section
+conductances (no more reflection), capability curve points, automation systems and HVDC AC emulation rows from OLF's
+tables; `GpuPackedTablesTest` checks each against the network objects without a GPU. mvn verify without a GPU: no
+failure, 0 checkstyle violations. Not checked on the GPU suites (no device in that session).
+
 ### #98 — IDEA: batched LU with free row pivoting on the pattern of AᵀA (2026-11-29)
 
 The device needs placement moves the CPU does not because its batched factorizations pivot only inside a supernode's
